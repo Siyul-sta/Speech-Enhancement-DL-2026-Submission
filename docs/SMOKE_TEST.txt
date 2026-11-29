@@ -1,0 +1,4 @@
+[1/2] noisy.WAV
+[2/2] silence.wav
+Done: 2 files saved to /tmp/tmpidpiwi9w/output
+PASS: 2 files, filenames, 16 kHz, mono, 48000 samples, finite audio
