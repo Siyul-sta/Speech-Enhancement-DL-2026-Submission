@@ -6,7 +6,7 @@ import numpy as np
 import soundfile as sf
 from scipy.signal import resample_poly
 import torch
-from enhancer import MPSENetEnhancer
+from champion import ChampionEnhancer
 
 
 def wavs(root):
@@ -27,10 +27,7 @@ def enhance_file(model, src, dst):
     result = []
     for channel in audio.T:
         x = resample(channel, sr, 16000)
-        # Reflect-padded STFT requires more than 200 samples.
-        n = len(x)
-        x = np.pad(x, (0, max(0, 201-n)))
-        y = model.enhance(x)[:n]
+        y = model.enhance(x)
         y = resample(y, 16000, sr)
         y = np.pad(y[:len(audio)], (0, max(0, len(audio)-len(y))))
         if not np.isfinite(y).all():
@@ -46,8 +43,6 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--input_dir', default='input')
     p.add_argument('--output_dir', default='output')
-    p.add_argument('--ckpt_path', default=None)
-    p.add_argument('--config_path', default=None)
     p.add_argument('--device', default='auto', choices=['auto', 'cpu', 'cuda'])
     p.add_argument('--cpu_threads', type=int, default=2)
     args = p.parse_args()
@@ -66,8 +61,12 @@ def main():
     if args.cpu_threads < 1:
         p.error('--cpu_threads must be positive')
     torch.set_num_threads(args.cpu_threads)
-    model = MPSENetEnhancer(ckpt_path=args.ckpt_path, config_path=args.config_path,
-                            device=None if args.device == 'auto' else args.device)
+    device = args.device
+    if device == 'auto':
+        device = 'cuda' if torch.cuda.is_available() else 'cpu'
+    torch.set_num_interop_threads(1)
+    model = ChampionEnhancer(device=device)
+
     for i, f in enumerate(files, 1):
         enhance_file(model, f, dst / f.name)
         print(f'[{i}/{len(files)}] {f.name}', flush=True)

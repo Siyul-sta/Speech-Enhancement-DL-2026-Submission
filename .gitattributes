@@ -1,0 +1,4 @@
+vendor/mp-senet/** -text
+checkpoints/zipenhancer/configuration.json -text
+*.pt -text
+*.bin -text

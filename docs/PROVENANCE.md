@@ -1,35 +1,15 @@
-# 학습 자료 및 검증 기록
+# 가중치와 검증 범위
 
-## 원본 자료
+## 이 제출에 적용한 가중치
 
-2026-11-29 날짜의 첨부 submission_repo.zip에서 제공된 모델, 설정, 추론 코드를 사용했다. 가중치 파일 자체는 수정하지 않았다. 원본 README에 MP-SENet 및 `best_ckpt/g_best_dns`를 초기 가중치로 사용했다고 기록되어 있다. 정확한 upstream 커밋, 초기 가중치 해시, 사전학습 데이터의 분할, dynamic noise mixing의 구체적 출처/범위, optimizer 및 실제 학습 loss, epoch 비교 기록은 현재 첨부 ZIP에서 확인할 수 없으므로 원래 학습 로그로 보완해야 한다.
+- MP-SENet DNS는 Lu, Ai, Ling의 [원 논문](https://arxiv.org/abs/2308.08926)과 공식 MIT 저장소의 고정 버전을 사용했습니다. 제출 파일은 챌린지 튜닝 실험의 epoch 0 스냅샷입니다. 공식 `g_best_dns`와 모델 텐서 247개의 값이 정확히 일치합니다.
+- GRE-Net DNS는 공식 저장소의 `562a782a0bc655b5d58ab50c3f231589abb59494` 커밋을 서브모듈로 참조합니다. 해당 체크아웃의 원본 DNS 가중치와 모델 정의를 사용합니다.
+- ZipEnhancer는 공식 ModelScope 모델 `iic/speech_zipenhancer_ans_multiloss_16k_base`의 Apache-2.0 설정과 체크포인트를 사용합니다. ModelScope 1.40.3의 모델 클래스를 직접 호출합니다. 체크포인트와 설정의 SHA-256으로 사용 버전을 고정합니다.
 
-설정 JSON에는 다음 값이 포함되어 있다. 이 값들은 배포 설정의 기록이지 실제 학습 로그로 독립 확인된 값은 아니다.
+## 데이터와 평가
 
-| 설정 | 값 |
-|---|---|
-| sampling_rate | 16000 |
-| n_fft / win_size / hop_size | 400 / 400 / 100 |
-| compress_factor | 0.3 |
-| dense_channel | 64 |
-| num_tsconformers | 4 |
-| beta | 2.0 |
-| segment_size | 32000 |
-| batch_size | 4 |
-| learning_rate | 0.0005 |
-| adam_b1 / adam_b2 | 0.8 / 0.99 |
-| lr_decay | 0.99 |
-| seed | 1234 |
+기존 실험은 챌린지 Train 1,296쌍 중 고정 캘리브레이션 68쌍을 사용해 앙상블의 주파수별 비율과 진폭 보정 방식을 선택했습니다. 출처별 사전학습 파일의 전체 목록이나 챌린지 데이터와의 중복 여부는 확인되지 않았습니다. 제출 가중치에는 추가 학습을 적용하지 않았습니다.
 
-## 이번 패키지의 수정
+Challenge Validation 164개에서 이전에 보존한 세 모델의 예측을 새 결합 코드로 재현했습니다. 164개 부동소수점 출력이 각각 기존 Champion과 완전히 일치했습니다. 이 결과를 PCM16으로 저장해 평가했고, Noisy 입력부터 모델을 실행한 별도 확인에서 보존 파형과의 최대 절대 오차는 8.94e-8이었습니다. 참조 Clean WAV는 PESQ-WB, SNR 계산에만 사용했습니다. 각 파일의 SNR은 10 log10(정답 파형 에너지 / 복원 오차 에너지)로 계산하고, PESQ-WB와 SNR 모두 파일별 값을 평균했습니다. 이전 제출 및 원본 챔피언의 부동소수점 파형과의 비교는 README 및 `validation_replay.json`에 정리했습니다.
 
-- 기존 가중치, 모델 구조 및 평가 규격의 입력에 대한 STFT/ISTFT 계산을 유지했다.
-- WAV를 출력 폴더 바로 아래에 저장하고 중복 파일명, 기존 출력 WAV, 오디오 형식 불일치 및 비정상 수치를 검사한다.
-- 추론에 불필요한 pesq, joblib, matplotlib를 지연 import하도록 변경했다.
-- 의존성 버전 고정, 안전한 weights_only 체크포인트 로딩, CPU 실행 옵션, 합성 입력 스모크 테스트를 추가했다.
-
-## 검증 결과의 구분
-
-기존 README 기록: Validation 164쌍 / PESQ-WB 3.2325 / SNR 19.5506 dB / Epoch 12. 이는 히든 테스트 점수가 아니며 새 패키지에서 재측정한 점수도 아니다.
-
-이번 검증: 실제 가중치로 CPU 합성 WAV 처리 및 형식 검사. 실제 Validation 재평가, PESQ 계산, 신규 가상환경 의존성 설치 및 GitHub 원격 clone 검증은 수행하지 않았다.
+공식 평가 입력은 16 kHz 모노 및 48,000샘플입니다. 그 외 길이의 WAV는 3초 단위로 처리한 뒤 원래 길이로 되돌립니다. 입력과 출력의 파일명, 샘플링 주파수, 채널 수, 샘플 수, 유한성을 확인하는 스모크 테스트를 함께 제공합니다.

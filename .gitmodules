@@ -1,0 +1,3 @@
+[submodule "vendor/gre-net"]
+	path = vendor/gre-net
+	url = https://github.com/wangchengzhong/GRE-Net.git

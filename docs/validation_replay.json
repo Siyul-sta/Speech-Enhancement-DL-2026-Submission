@@ -1,0 +1,11 @@
+{
+  "count": 164,
+  "method": "Pinned submission postprocessor applied to the original three component prediction caches, followed by PCM16 WAV encoding",
+  "bitwise_equal_float_waveforms": 164,
+  "pesq_wb": 3.280345225479545,
+  "snr_db": 18.416933076046696,
+  "original_float_waveform_pesq_wb": 3.2802366737912343,
+  "sr": 16000,
+  "channels": 1,
+  "samples": 48000
+}

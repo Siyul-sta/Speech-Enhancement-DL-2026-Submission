@@ -3,6 +3,8 @@ import torch.nn as nn
 import numpy as np
 from models.transformer import TransformerBlock
 from utils import LearnableSigmoid2d
+from pesq import pesq
+from joblib import Parallel, delayed
 
 class SPConvTranspose2d(nn.Module):
     def __init__(self, in_channels, out_channels, kernel_size, r=1):
@@ -173,7 +175,6 @@ def anti_wrapping_function(x):
 
 
 def pesq_score(utts_r, utts_g, h):
-    from joblib import Parallel, delayed
 
     pesq_score = Parallel(n_jobs=30)(delayed(eval_pesq)(
                             utts_r[i].squeeze().cpu().numpy(),
@@ -186,7 +187,6 @@ def pesq_score(utts_r, utts_g, h):
 
 
 def eval_pesq(clean_utt, esti_utt, sr):
-    from pesq import pesq
     try:
         pesq_score = pesq(sr, clean_utt, esti_utt)
     except:

@@ -1,0 +1,5 @@
+ZipEnhancer DNS pretrained model
+Copyright (c) Alibaba, Inc. and its affiliates.
+Source: https://modelscope.cn/models/iic/speech_zipenhancer_ans_multiloss_16k_base
+Model card license: Apache License 2.0
+The checkpoint and configuration are unmodified.
