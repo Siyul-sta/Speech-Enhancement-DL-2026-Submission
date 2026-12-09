@@ -7,8 +7,9 @@ MP-SENet DNS, GRE-Net DNS, ZipEnhancer로 같은 Noisy WAV를 각각 복원하�
 태그와 GRE-Net 서브모듈을 함께 내려받습니다. GRE-Net 서브모듈에는 이 제출본이 사용하는 6.4 MB DNS 가중치가 들어 있습니다. GitHub의 소스 ZIP에는 서브모듈 내용이 들어 있지 않으므로 아래 clone 명령을 사용하세요.
 
 ```bash
-git clone --branch submission-v2 --depth 1 --recurse-submodules --shallow-submodules https://github.com/Siyul-sta/Speech-Enhancement-DL-2026-Submission.git
+git clone --branch submission-v2.1 --depth 1 https://github.com/Siyul-sta/Speech-Enhancement-DL-2026-Submission.git
 cd Speech-Enhancement-DL-2026-Submission
+git -c submodule.recurse=false submodule update --init --depth 1 -- vendor/gre-net
 python -m venv .venv
 ```
 
@@ -21,7 +22,7 @@ python run_inference.py --input_dir input --output_dir output --device cpu
 
 CUDA 지원 PyTorch가 설치된 환경에서는 같은 명령의 장치 옵션으로 `--device cuda`를 지정할 수 있습니다. 전체 점수는 CPU에서 검증했습니다.
 
-이미 일반 clone으로 받았다면 실행 전에 `git submodule update --init --recursive`를 한 번 실행하세요. 모델과 의존성을 설치한 이후에는 네트워크 연결 없이 추론할 수 있습니다.
+위 명령은 추론에 필요한 GRE-Net만 초기화합니다. 모델과 의존성을 설치한 이후에는 네트워크 연결 없이 추론할 수 있습니다.
 
 ## 입출력
 
