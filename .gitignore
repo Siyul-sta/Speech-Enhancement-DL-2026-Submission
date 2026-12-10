@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+input/*
+!input/.gitkeep
+output/*
+!output/.gitkeep
+validation_data/
+*.wav
+*.WAV

@@ -1,0 +1,8 @@
+torch==2.11.0
+numpy==2.3.5
+scipy==1.17.0
+soundfile==0.13.1
+einops==0.8.2
+rotary-embedding-torch==0.6.1
+beartype==0.23.1
+packaging==25.0
