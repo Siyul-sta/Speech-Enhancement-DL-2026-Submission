@@ -65,6 +65,12 @@ def blend_waveforms(waves):
     return np.asarray(anchor + .5 * change[:SAMPLES].astype(np.float32), dtype=np.float32)
 
 
+def apply_low_snr_residual(anchor, original_mp, trained_mp):
+    mixed = anchor + .25 * (trained_mp - original_mp)
+    scale = np.float32(.99 / max(.99, float(np.abs(mixed).max())))
+    return mixed * scale
+
+
 def verify_assets():
     manifest = json.loads((ROOT / 'checkpoints/champion-assets.json').read_text(encoding='utf-8'))
     for relative, expected in manifest.items():
@@ -86,13 +92,20 @@ def load_definitions(path, namespace, names=None):
 
 
 class ChampionEnhancer:
-    def __init__(self, device='cpu'):
+    def __init__(self, device='cpu', *, low_snr=False):
         verify_assets()
         self.device = torch.device(device)
         self.mp = V6MPNet('mp_dns', ROOT / 'vendor/mp-senet', pretrained=False)
         mp_state = torch.load(ROOT / 'checkpoints/mp_dns_epoch0.pt', map_location='cpu', weights_only=True)
         self.mp.load_state_dict(mp_state, strict=True)
         self.mp.to(self.device).eval().requires_grad_(False)
+        self.low_snr = None
+        if low_snr:
+            model = V6MPNet('mp_dns', ROOT / 'vendor/mp-senet', pretrained=False)
+            state = torch.load(ROOT / 'checkpoints/mp_low_snr_dec10.pt', map_location='cpu', weights_only=True)
+            model.load_state_dict(state, strict=True)
+            self.low_snr = model.to(self.device).eval().requires_grad_(False)
+
 
         root = ROOT / 'vendor/gre-net'
         gre_namespace = dict(torch=torch, np=np, F=F, nn=nn, GRU=GRU, Linear=Linear,
@@ -129,7 +142,11 @@ class ChampionEnhancer:
         gre = self.gre_istft(magnitude, phase, *self.gre_transform) / factor
         zip_audio = self.zip({'noisy': audio})['wav_l2']
         waves = np.stack([wave.squeeze().cpu().float().numpy() for wave in (mp, gre, zip_audio)])
-        return blend_waveforms(waves)
+        anchor = blend_waveforms(waves)
+        if self.low_snr is None:
+            return anchor
+        trained_mp = self.low_snr(audio).squeeze(0).cpu().numpy()
+        return apply_low_snr_residual(anchor, waves[0], trained_mp)
 
     def enhance(self, samples):
         if len(samples) == SAMPLES:

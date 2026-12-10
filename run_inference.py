@@ -44,6 +44,7 @@ def main():
     p.add_argument('--input_dir', default='input')
     p.add_argument('--output_dir', default='output')
     p.add_argument('--device', default='auto', choices=['auto', 'cpu', 'cuda'])
+    p.add_argument('--model', choices=['low-snr', 'champion'], default='low-snr')
     p.add_argument('--cpu_threads', type=int, default=2)
     args = p.parse_args()
     src, dst = Path(args.input_dir).resolve(), Path(args.output_dir).resolve()
@@ -65,7 +66,7 @@ def main():
     if device == 'auto':
         device = 'cuda' if torch.cuda.is_available() else 'cpu'
     torch.set_num_interop_threads(1)
-    model = ChampionEnhancer(device=device)
+    model = ChampionEnhancer(device=device, low_snr=args.model == 'low-snr')
 
     for i, f in enumerate(files, 1):
         enhance_file(model, f, dst / f.name)

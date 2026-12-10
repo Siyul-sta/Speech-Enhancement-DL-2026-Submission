@@ -6,5 +6,6 @@
   "vendor/gre-net/checkpoints/config.json": "f70f9249004275547d62a765ca7001e297db9fc4ef4138d62c0f73eb55c74958",
   "vendor/gre-net/models/model.py": "4488630d23c254855683892ad9f14de17d6f0094393709bf82de4b930b95b995",
   "vendor/gre-net/models/transformer.py": "c4b73d6f61ef05bd439979a282c8d0797b6913cf348b08358894b8eb33822aa3",
-  "vendor/gre-net/dataset.py": "01c018331ba4a400ee325c6fb1a9a3c86182bcbe58fba58e65b07fd43aa5d0d0"
+  "vendor/gre-net/dataset.py": "01c018331ba4a400ee325c6fb1a9a3c86182bcbe58fba58e65b07fd43aa5d0d0",
+  "checkpoints/mp_low_snr_dec10.pt": "b082134ba29a0811f8f80ac766baf817614a7fcd0056257c5315c674a1038efe"
 }
